@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Unified Patrol Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        .dashboard-header {
+            text-align: center;
+            padding: 60px 32px 40px;
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .dashboard-title {
+            font-size: 48px;
+            margin-bottom: 16px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 32px 60px;
+        }
+
+        .module-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .module-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg), 0 0 0 2px var(--accent-cyan),
+                0 0 40px rgba(34, 211, 238, 0.3);
+            border-color: var(--accent-cyan);
+        }
+
+        .module-icon {
+            font-size: 56px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .module-title {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .module-description {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .module-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .module-features li {
+            color: var(--text-muted);
+            font-size: 13px;
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .module-features li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .logout-section {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .btn-logout {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--panel-border);
+            color: var(--text-secondary);
+        }
+
+        .btn-logout:hover {
+            background: var(--panel-bg);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-title {
+                font-size: 36px;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-header fade-in">
+        <div class="welcome-text">Welcome Back</div>
+        <h1 class="dashboard-title">{{ username }}</h1>
+        <p class="dashboard-subtitle">
+            Choose a module to manage patrol operations across the unified system
+        </p>
+    </div>
+
+    <div class="modules-grid">
+        <!-- Module 1: Blockchain Patrol -->
+        <a href="/blockchain-patrol" class="module-card slide-up" style="animation-delay: 0.1s">
+            <div class="module-icon">⛓️</div>
+            <h2 class="module-title">Blockchain Patrol</h2>
+            <p class="module-description">
+                Validate patrol encounters using blockchain technology and real-time proximity detection
+            </p>
+            <ul class="module-features">
+                <li>Interactive map with draggable markers</li>
+                <li>200m proximity detection radius</li>
+                <li>Blockchain-based validation</li>
+                <li>Immutable encounter records</li>
+            </ul>
+        </a>
+
+        <!-- Module 2: Location Validator -->
+        <a href="/location-validator" class="module-card slide-up" style="animation-delay: 0.2s">
+            <div class="module-icon">📍</div>
+            <h2 class="module-title">Location Validator</h2>
+            <p class="module-description">
+                Capture and validate patrol locations using GPS technology with real-time tracking
+            </p>
+            <ul class="module-features">
+                <li>Real-time GPS location capture</li>
+                <li>Patrol car and officer tracking</li>
+                <li>Location validation history</li>
+                <li>Interactive map visualization</li>
+            </ul>
+        </a>
+
+        <!-- Module 3: Route Generator -->
+        <a href="/route-generator" class="module-card slide-up" style="animation-delay: 0.3s">
+            <div class="module-icon">🗺️</div>
+            <h2 class="module-title">Route Generator</h2>
+            <p class="module-description">
+                Generate optimal patrol routes for multiple vehicles with intelligent zone distribution
+            </p>
+            <ul class="module-features">
+                <li>Multi-vehicle route planning</li>
+                <li>Automatic zone distribution</li>
+                <li>Live map visualization</li>
+                <li>Downloadable route outputs</li>
+            </ul>
+        </a>
+    </div>
+
+    <div class="logout-section">
+        <button onclick="logout()" class="btn btn-logout">
+            🔒 Logout
+        </button>
+    </div>
+
+    <script>
+        async function logout() {
+            try {
+                const response = await fetch('/api/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.href = '/login';
+            }
+        }
+    </script>
+</body>
+
+</html>

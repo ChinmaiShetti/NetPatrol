@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Patrol - Unified System</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/blockchain.css') }}">
+</head>
+
+<body>
+    <!-- Navigation Header -->
+    <div class="nav-header">
+        <div class="logo">⛓️ NetPatrol</div>
+        <div class="user-info">
+            <span>Blockchain Patrol Module</span>
+            <button onclick="window.location.href='/dashboard'" class="btn btn-secondary" style="padding: 10px 20px;">
+                ← Back to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Original Content from Patrolchain -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Active Patrols</span>
+                    <span class="stat-value" id="activePatrolsCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Encounters</span>
+                    <span class="stat-value" id="totalEncounters">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Blockchain Blocks</span>
+                    <span class="stat-value" id="blockchainBlocks">1</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar Controls -->
+        <aside class="sidebar">
+            <div class="control-panel">
+                <h2>Patrol Control</h2>
+
+                <div class="control-section">
+                    <label for="patrolId">Patrol ID</label>
+                    <input type="text" id="patrolId" placeholder="e.g., PATROL-001" />
+                </div>
+
+                <div class="control-section">
+                    <label for="officerName">Officer Name</label>
+                    <input type="text" id="officerName" placeholder="e.g., Officer Smith" />
+                </div>
+
+                <div class="control-section">
+                    <label for="patrolMode">Patrol Mode</label>
+                    <select id="patrolMode">
+                        <option value="simulation">Simulation Mode</option>
+                        <option value="live">Live Control (GPS)</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" id="addPatrolBtn">
+                    Add Patrol to Map
+                </button>
+
+                <div class="divider"></div>
+
+                <h3>Active Patrols</h3>
+                <div id="patrolList" class="patrol-list">
+                    <p class="empty-state">No active patrols</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <h3>Route Simulation</h3>
+                <div class="route-controls" id="routeControls" style="display: none;">
+                    <p class="info-text">Click on map to add waypoints</p>
+                    <div class="route-info">
+                        <span>Waypoints: <strong id="waypointCount">0</strong></span>
+                    </div>
+                    <button class="btn btn-secondary" id="clearRouteBtn">Clear Route</button>
+                    <button class="btn btn-primary" id="startSimulationBtn">Start Simulation</button>
+                    <button class="btn btn-secondary" id="stopSimulationBtn" style="display: none;">Stop
+                        Simulation</button>
+
+                    <div class="control-section">
+                        <label for="simulationSpeed">Speed: <span id="speedLabel">Medium</span></label>
+                        <input type="range" id="simulationSpeed" min="1" max="5" value="3" />
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <h3>System Controls</h3>
+                <button class="btn btn-secondary" id="clearAllBtn">Clear All Patrols</button>
+                <button class="btn btn-secondary" id="exportDataBtn">Export Data</button>
+                <button class="btn btn-secondary" id="resetBlockchainBtn">Reset Blockchain</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Map Container -->
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="map-info">
+                    <span class="info-badge">Detection Radius: 200m</span>
+                </div>
+            </div>
+
+            <!-- Encounters Section -->
+            <div class="encounters-section">
+                <div class="section-header">
+                    <h2>Recent Encounters</h2>
+                    <button class="btn btn-sm" id="refreshEncountersBtn">Refresh</button>
+                </div>
+                <div id="encountersList" class="encounters-list">
+                    <p class="empty-state">No encounters detected yet</p>
+                </div>
+            </div>
+
+            <!-- Blockchain Explorer -->
+            <div class="blockchain-section">
+                <div class="section-header">
+                    <h2>Blockchain Explorer</h2>
+                    <button class="btn btn-sm" id="validateChainBtn">Validate Chain</button>
+                </div>
+                <div id="blockchainExplorer" class="blockchain-explorer">
+                    <!-- Blockchain blocks will be displayed here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Application Scripts -->
+    <script src="{{ url_for('static', filename='js/blockchain.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/database.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/proximityDetector.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/blockchain_app.js') }}"></script>
+</body>
+
+</html>

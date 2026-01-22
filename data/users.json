@@ -1,0 +1,12 @@
+{
+  "testuser": {
+    "password": "test123",
+    "full_name": "Test Officer",
+    "created_at": "2026-01-22T07:22:45.561959"
+  },
+  "humanuser": {
+    "password": "humanpass",
+    "full_name": "human",
+    "created_at": "2026-01-22T07:32:22.122394"
+  }
+}

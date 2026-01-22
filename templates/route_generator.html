@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Generator - Unified System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        .route-header {
+            padding: 26px 32px;
+            border-bottom: 1px solid var(--panel-border);
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(168, 85, 247, 0.12));
+            backdrop-filter: blur(8px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .route-title {
+            margin: 0;
+            font-size: 30px;
+            letter-spacing: -0.01em;
+        }
+
+        .route-subtitle {
+            margin-top: 8px;
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .route-main {
+            padding: 26px 32px 34px;
+            display: grid;
+            gap: 18px;
+            grid-template-columns: 400px 1fr;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .route-form {
+            display: grid;
+            gap: 16px;
+            background: var(--panel-bg);
+            padding: 20px;
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            position: sticky;
+            top: 18px;
+            box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45), 0 12px 30px rgba(34, 211, 238, 0.08);
+            height: fit-content;
+        }
+
+        .route-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 16px;
+            display: grid;
+            gap: 12px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+        }
+
+        #route-map {
+            width: 100%;
+            height: 70vh;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--panel-border);
+        }
+
+        #overview-img {
+            width: 100%;
+            height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            border: 1px solid var(--panel-border);
+            background: #090f1c;
+        }
+
+        .status {
+            font-size: 15px;
+            color: var(--accent-cyan);
+            min-height: 22px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1200px) {
+            .route-main {
+                grid-template-columns: 1fr;
+            }
+
+            .route-panel {
+                height: auto;
+            }
+
+            #route-map,
+            #overview-img {
+                height: 64vh;
+            }
+
+            .route-form {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="nav-header">
+        <div class="logo">🗺️ Route Generator</div>
+        <div class="user-info">
+            <span>Patrol Route Planning</span>
+            <button onclick="window.location.href='/dashboard'" class="btn btn-secondary" style="padding: 10px 20px;">←
+                Back to Dashboard</button>
+        </div>
+    </div>
+
+    <div class="route-header">
+        <h1 class="route-title">Patrol Route Generator</h1>
+        <div class="route-subtitle">Enter a place and vehicle count; routes will render on the live map and downloadable
+            PNG/JSON outputs.</div>
+    </div>
+
+    <div class="route-main">
+        <form id="route-form" class="route-form">
+            <div>
+                <label class="form-label">Place</label>
+                <input id="place" name="place" class="form-input" placeholder="e.g., Koramangala, Bengaluru, India"
+                    required>
+            </div>
+            <div>
+                <label class="form-label">Vehicles (zones)</label>
+                <input id="vehicles" name="vehicles" type="number" min="1" value="4" class="form-input" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Generate Routes</button>
+            <div class="status" id="status"></div>
+        </form>
+
+        <div class="route-panel" style="display: grid; gap: 12px;">
+            <div id="route-map"></div>
+            <img id="overview-img" alt="Overview PNG will appear here" style="display: none;">
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const form = document.getElementById('route-form');
+        const statusEl = document.getElementById('status');
+        const overviewImg = document.getElementById('overview-img');
+        let map = L.map('route-map').setView([12.9716, 77.5946], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        let layers = [];
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const place = document.getElementById('place').value.trim();
+            const vehicles = parseInt(document.getElementById('vehicles').value, 10);
+            if (!place) {
+                statusEl.textContent = 'Place is required';
+                return;
+            }
+            statusEl.textContent = 'Generating routes...';
+            try {
+                const res = await fetch('/api/routes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ place, vehicles })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || 'Request failed');
+                }
+                renderResult(data);
+                statusEl.textContent = `Done. Source: ${data.geocode_source}`;
+            } catch (err) {
+                statusEl.textContent = err.message;
+            }
+        });
+
+        function clearLayers() {
+            layers.forEach(l => map.removeLayer(l));
+            layers = [];
+        }
+
+        function renderResult(data) {
+            overviewImg.src = data.overview_url;
+            overviewImg.style.display = 'block';
+            if (data.center && data.center.lat && data.center.lon) {
+                map.setView([data.center.lat, data.center.lon], 14);
+            }
+            clearLayers();
+            (data.vehicles || []).forEach(v => {
+                const coords = (v.display_waypoints || v.waypoints || []).map(([lat, lon]) => [lat, lon]);
+                if (!coords.length) return;
+                const line = L.polyline(coords, { color: v.color || 'red', weight: 3 }).addTo(map);
+                layers.push(line);
+            });
+        }
+    </script>
+</body>
+
+</html>
